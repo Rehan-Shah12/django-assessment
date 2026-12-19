@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ plan.start.label }} &rarr; {{ plan.finish.label }} | Fuel Route Optimizer</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <style nonce="{{ csp_nonce }}">
+    html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .layout { display: flex; height: 100%; }
+    #map { flex: 1; }
+    aside { width: 380px; overflow-y: auto; padding: 16px; box-sizing: border-box; border-left: 1px solid #ddd; }
+    h1 { font-size: 18px; margin: 0 0 8px; }
+    .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+    .card { background: #f5f7fa; border-radius: 6px; padding: 8px; }
+    .card b { display: block; font-size: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #eee; vertical-align: top; }
+    .muted { color: #666; font-size: 12px; }
+    @media (max-width: 800px) { .layout { flex-direction: column; } aside { width: 100%; height: 45%; } }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <div id="map" role="region" aria-label="Route map"></div>
+  <aside>
+    <h1>{{ plan.start.label }} &rarr; {{ plan.finish.label }}</h1>
+    <div class="summary">
+      <div class="card"><span class="muted">Distance</span><b>{{ plan.distance_miles|floatformat:1 }} mi</b></div>
+      <div class="card"><span class="muted">Drive time</span><b>{{ plan.duration_hours|floatformat:1 }} h</b></div>
+      <div class="card"><span class="muted">Fuel</span><b>{{ plan.total_gallons|floatformat:1 }} gal</b></div>
+      <div class="card"><span class="muted">Fuel cost</span><b>${{ plan.total_fuel_cost|floatformat:2 }}</b></div>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Station</th><th>Mile</th><th>$/gal</th><th>Cost</th></tr></thead>
+      <tbody>
+      {% for stop in plan.fuel_stops %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ stop.station.name }}<br><span class="muted">{{ stop.station.city }}, {{ stop.station.state }} &middot; {{ stop.gallons|floatformat:1 }} gal</span></td>
+          <td>{{ stop.route_mile|floatformat:0 }}</td>
+          <td>{{ stop.price_per_gallon|floatformat:3 }}</td>
+          <td>${{ stop.cost|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No fuel needed for this trip.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted">Start tank: {{ plan.start_tank }}. {{ plan.assumptions.start_tank_note }}</p>
+  </aside>
+</div>
+{{ feature_collection|json_script:"route-data" }}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script nonce="{{ csp_nonce }}">
+  (function () {
+    const data = JSON.parse(document.getElementById("route-data").textContent);
+    const map = L.map("map");
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      attribution: "&copy; OpenStreetMap contributors",
+      referrerPolicy: "strict-origin-when-cross-origin",
+    }).addTo(map);
+
+    const colours = { start: "#2e7d32", finish: "#c62828", fuel_stop: "#ef6c00" };
+    const popup = (lines) => {
+      const el = document.createElement("div");
+      lines.forEach((text, i) => {
+        const line = document.createElement(i === 0 ? "strong" : "div");
+        line.textContent = text;
+        el.appendChild(line);
+      });
+      return el;
+    };
+
+    const layer = L.geoJSON(data, {
+      style: () => ({ color: "#1565c0", weight: 4, opacity: 0.85 }),
+      pointToLayer: (feature, latlng) => L.circleMarker(latlng, {
+        radius: feature.properties.kind === "fuel_stop" ? 7 : 9,
+        color: "#fff", weight: 2, fillOpacity: 1,
+        fillColor: colours[feature.properties.kind] || "#555",
+      }),
+      onEachFeature: (feature, lyr) => {
+        const p = feature.properties;
+        if (p.kind === "fuel_stop") {
+          lyr.bindPopup(popup([`Stop ${p.order}: ${p.name}`, `${p.city}, ${p.state}`,
+            `Mile ${p.route_mile} · $${p.price_per_gallon}/gal`, `${p.gallons} gal · $${p.cost}`]));
+        } else if (p.kind === "start" || p.kind === "finish") {
+          lyr.bindPopup(popup([p.kind === "start" ? "Start" : "Finish", p.label]));
+        }
+      },
+    }).addTo(map);
+    map.fitBounds(layer.getBounds(), { padding: [24, 24] });
+  })();
+</script>
+</body>
+</html>

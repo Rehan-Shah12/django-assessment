@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "Fuel Route Optimizer",
+    "description": "Demo requests for the Fuel Route Optimizer API. Set the `baseUrl` collection variable if the server is not on http://127.0.0.1:8000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://127.0.0.1:8000" }],
+  "item": [
+    {
+      "name": "Route plan - Chicago, IL to Los Angeles, CA",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/route-plan/?start=Chicago, IL&finish=Los Angeles, CA",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "route-plan", ""],
+          "query": [
+            { "key": "start", "value": "Chicago, IL" },
+            { "key": "finish", "value": "Los Angeles, CA" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Route plan - New York, NY to Miami, FL",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/route-plan/?start=New York, NY&finish=Miami, FL",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "route-plan", ""],
+          "query": [
+            { "key": "start", "value": "New York, NY" },
+            { "key": "finish", "value": "Miami, FL" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Route plan - coordinates, full start tank (Seattle to Denver)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/route-plan/?start=47.6062,-122.3321&finish=39.7392,-104.9903&start_tank=full",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "route-plan", ""],
+          "query": [
+            { "key": "start", "value": "47.6062,-122.3321" },
+            { "key": "finish", "value": "39.7392,-104.9903" },
+            { "key": "start_tank", "value": "full" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Validation error - location outside the US",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/route-plan/?start=London, UK&finish=51.5,-0.12",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "route-plan", ""],
+          "query": [
+            { "key": "start", "value": "London, UK" },
+            { "key": "finish", "value": "51.5,-0.12" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Map (HTML) - Chicago, IL to Los Angeles, CA",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/route-plan/map/?start=Chicago, IL&finish=Los Angeles, CA",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "route-plan", "map", ""],
+          "query": [
+            { "key": "start", "value": "Chicago, IL" },
+            { "key": "finish", "value": "Los Angeles, CA" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/healthz/", "host": ["{{baseUrl}}"], "path": ["healthz", ""] }
+      }
+    }
+  ]
+}

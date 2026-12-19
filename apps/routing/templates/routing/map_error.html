@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Route map unavailable | Fuel Route Optimizer</title>
+  <style nonce="{{ csp_nonce }}">
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 640px; margin: 64px auto; padding: 0 16px; }
+    code { background: #f5f7fa; padding: 2px 4px; }
+  </style>
+</head>
+<body>
+  <h1>Route map unavailable</h1>
+  <p>{{ error.message }}</p>
+  {% if error.details %}
+    <ul>
+    {% for field, messages in error.details.items %}
+      <li><code>{{ field }}</code>: {{ messages|join:" " }}</li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+</body>
+</html>
